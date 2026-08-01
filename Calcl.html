@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #1e1e24;
+        }
+
+        .calculator {
+            background-color: #2d2d34;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        #display {
+            width: 100%;
+            height: 60px;
+            background-color: #1e1e24;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            color: #fff;
+            text-align: right;
+            padding: 10px 15px;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 15px 5px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #3e3e46;
+            color: #fff;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Color Themes for Different Button Types */
+        button.operator {
+            background-color: #f39c12;
+            color: #fff;
+        }
+
+        button.scientific {
+            background-color: #4a5568;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        button.clear {
+            background-color: #e74c3c;
+            color: #fff;
+        }
+
+        button.equal {
+            background-color: #2ecc71;
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <!-- Display screen -->
+        <input type="text" id="display" readonly placeholder="0">
+
+        <!-- Button Grid Layout -->
+        <div class="buttons">
+            <!-- Row 1: Core Controls & Constants -->
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="clear" onclick="backspace()">⌫</button>
+            <button class="scientific" onclick="appendValue('Math.PI')">π</button>
+            <button class="scientific" onclick="appendValue('Math.E')">e</button>
+            <button class="operator" onclick="appendValue('/')">÷</button>
+
+            <!-- Row 2: Sci Functions & Numbers -->
+            <button class="scientific" onclick="scientific('sin')">sin</button>
+            <button class="scientific" onclick="appendValue('(')">(</button>
+            <button class="scientific" onclick="appendValue(')')">)</button>
+            <button class="scientific" onclick="scientific('exp')">exp</button>
+            <button class="operator" onclick="appendValue('*')">×</button>
+
+            <!-- Row 3: Sci Functions & Numbers -->
+            <button class="scientific" onclick="scientific('cos')">cos</button>
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('-')">−</button>
+
+            <!-- Row 4: Sci Functions & Numbers -->
+            <button class="scientific" onclick="scientific('tan')">tan</button>
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+
+            <!-- Row 5: Sci Functions & Numbers -->
+            <button class="scientific" onclick="scientific('log')">log</button>
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button class="scientific" onclick="scientific('sqrt')">√</button>
+
+            <!-- Row 6: Bottom Row -->
+            <button class="scientific" onclick="scientific('ln')">ln</button>
+            <button class="scientific" onclick="scientific('fact')">n!</button>
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+
+        // Appends numbers, operators, or constants to the input string
+        function appendValue(val) {
+            display.value += val;
+        }
+
+        // Clears the display screen
+        function clearDisplay() {
+            display.value = '';
+        }
+
+        // Deletes the last character typed
+        function backspace() {
+            display.value = display.value.slice(0, -1);
+        }
+
+        // Wraps or processes scientific actions
+        function scientific(func) {
+            if (display.value === '') return;
+            
+            try {
+                // First evaluate the existing expression on screen to get a base number
+                let currentVal = eval(display.value);
+                
+                switch(func) {
+                    case 'sin':
+                        display.value = Math.sin(currentVal);
+                        break;
+                    case 'cos':
+                        display.value = Math.cos(currentVal);
+                        break;
+                    case 'tan':
+                        display.value = Math.tan(currentVal);
+                        break;
+                    case 'log':
+                        display.value = Math.log10(currentVal);
+                        break;
+                    case 'ln':
+                        display.value = Math.log(currentVal);
+                        break;
+                    case 'sqrt':
+                        display.value = Math.sqrt(currentVal);
+                        break;
+                    case 'exp':
+                        display.value = Math.exp(currentVal);
+                        break;
+                    case 'fact':
+                        display.value = factorial(parseInt(currentVal));
+                        break;
+                }
+            } catch (error) {
+                display.value = 'Error';
+            }
+        }
+
+        // Recursive helper function to find factorials
+        function factorial(n) {
+            if (n < 0) return 'Error';
+            if (n === 0 || n === 1) return 1;
+            return n * factorial(n - 1);
+        }
+
+        // Safely evaluates standard arithmetic string equations
+        function calculate() {
+            try {
+                if (display.value.trim() === '') return;
+                
+                // Using eval for native arithmetic equations evaluation 
+                let result = eval(display.value);
+                
+                // Fix potential JavaScript floating-point errors (e.g., 0.1 + 0.2)
+                if (!Number.isInteger(result) && result !== 'Error') {
+                    result = parseFloat(result.toFixed(8));
+                }
+                
+                display.value = result;
+            } catch (error) {
+                display.value = 'Error';
+            }
+        }
+    </script>
+</body>
+</html>
